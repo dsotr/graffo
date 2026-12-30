@@ -19,9 +19,18 @@
 	import { analyzeDrawingPhoto } from '$lib/cv/evaluator';
 	import type { CvAnalysisResult } from '$lib/cv/types';
 	import { getLessonById } from '$lib/data/curriculum';
+	import { authStore } from '$lib/stores/auth.svelte';
 	import { progressStore } from '$lib/stores/progress.svelte';
 	import { sketchbookStore } from '$lib/stores/sketchbook.svelte';
 	import type { DrawingSubmission, PaperWorkoutStep } from '$lib/types';
+
+	interface AiCritique {
+		score: number;
+		summary: string;
+		strengths: string[];
+		improvements: string[];
+		nextStep: string;
+	}
 
 	let lessonId = $derived(page.params.id ?? '');
 	let lookup = $derived(getLessonById(lessonId, progressStore.units));
@@ -46,6 +55,10 @@
 	let reflectionNote = $state('');
 	let analyzing = $state(false);
 	let cvResult = $state<CvAnalysisResult | null>(null);
+	let aiLoading = $state(false);
+	let aiCritique = $state<AiCritique | null>(null);
+	let aiError = $state<string | null>(null);
+	let aiRemaining = $state<number | null>(null);
 
 	// Countdown timer
 	let timerRemainingSec = $state(0);
@@ -76,6 +89,9 @@
 		capturedImageUrl = null;
 		cvResult = null;
 		analyzing = false;
+		aiLoading = false;
+		aiCritique = null;
+		aiError = null;
 		viewMode = 'photo';
 		reflectionNote = '';
 		if (step && step.kind === 'paper-workout') {
@@ -106,6 +122,52 @@
 		timerRemainingSec = step.durationMinutes * 60;
 	}
 
+	async function requestAiCritique() {
+		if (!capturedImageUrl || !lookup || currentStep?.kind !== 'paper-workout') return;
+		const token = authStore.accessToken;
+		if (!token) {
+			aiError = 'Sign in required for AI critique.';
+			return;
+		}
+		aiLoading = true;
+		aiError = null;
+		try {
+			const res = await fetch('/api/evaluate', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Authorization: `Bearer ${token}`
+				},
+				body: JSON.stringify({
+					imageDataUrl: capturedImageUrl,
+					lessonTitle: lookup.lesson.title,
+					prompt: currentStep.instructions.join(' '),
+					drillType: currentStep.analyzer,
+					checklist: currentStep.checklist,
+					cycleFocus: progressStore.state.activeCycle.focusTopic,
+					artistInspiration: progressStore.state.activeCycle.artistInspiration
+				})
+			});
+			const payload = (await res.json()) as {
+				evaluation?: AiCritique;
+				remainingToday?: number;
+				error?: string;
+			};
+			if (!res.ok || !payload.evaluation) {
+				aiError = payload.error ?? 'Could not run AI critique.';
+				return;
+			}
+			aiCritique = payload.evaluation;
+			if (typeof payload.remainingToday === 'number') {
+				aiRemaining = payload.remainingToday;
+			}
+		} catch {
+			aiError = 'Network error while requesting AI critique.';
+		} finally {
+			aiLoading = false;
+		}
+	}
+
 	function formatTime(sec: number): string {
 		const m = Math.floor(sec / 60);
 		const s = sec % 60;
@@ -115,6 +177,8 @@
 	async function handleCapturedPhoto(dataUrl: string) {
 		capturedImageUrl = dataUrl;
 		cvResult = null;
+		aiCritique = null;
+		aiError = null;
 		viewMode = 'photo';
 
 		if (currentStep?.kind === 'paper-workout') {
@@ -472,6 +536,7 @@
 					<div class="mt-3">
 						<CameraCapture
 							diagram={currentStep.diagram}
+							{lessonId}
 							hasPhoto={Boolean(capturedImageUrl)}
 							onCapture={handleCapturedPhoto}
 						/>
@@ -559,6 +624,76 @@
 
 									{#if cvResult.tips.length > 0}
 										<p class="mt-2.5 text-xs text-[#4E4942]">{cvResult.tips[0]}</p>
+									{/if}
+								</div>
+							{/if}
+
+							{#if authStore.isAuthorized}
+								<div class="rounded-xl border border-[#E3DBCD] bg-[#FFFDF9] p-4">
+									<div class="flex flex-wrap items-center justify-between gap-2">
+										<div>
+											<p class="text-sm font-semibold text-[#23211E]">Coach critique (beta)</p>
+											<p class="text-xs text-[#736C61]">
+												Structural feedback on 3D form, silhouette, and proportions.
+												{#if aiRemaining !== null}
+													{aiRemaining} left today.
+												{/if}
+											</p>
+										</div>
+										<button
+											type="button"
+											disabled={aiLoading}
+											onclick={requestAiCritique}
+											class="btn-secondary py-1.5 text-xs"
+										>
+											{#if aiLoading}
+												<Loader2 class="h-3.5 w-3.5 animate-spin" />
+												Reviewing…
+											{:else}
+												{aiCritique ? 'Re-run critique' : 'Get AI critique'}
+											{/if}
+										</button>
+									</div>
+
+									{#if aiError}
+										<p class="mt-2.5 text-xs font-medium text-[#C94A38]">{aiError}</p>
+									{/if}
+
+									{#if aiCritique}
+										<div class="mt-3 space-y-2.5 border-t border-[#E3DBCD] pt-3 text-xs text-[#23211E]">
+											<div class="flex items-baseline justify-between gap-2">
+												<span class="font-semibold">{aiCritique.summary}</span>
+												<span class="font-bold tabular-nums text-[#2B59C3]">
+													{aiCritique.score}/100
+												</span>
+											</div>
+
+											{#if aiCritique.strengths.length > 0}
+												<div>
+													<p class="font-semibold text-[#276E4B]">Working well</p>
+													<ul class="mt-1 list-disc space-y-0.5 pl-4 text-[#4E4942]">
+														{#each aiCritique.strengths as item}
+															<li>{item}</li>
+														{/each}
+													</ul>
+												</div>
+											{/if}
+
+											{#if aiCritique.improvements.length > 0}
+												<div>
+													<p class="font-semibold text-[#23211E]">Focus next</p>
+													<ul class="mt-1 list-disc space-y-0.5 pl-4 text-[#4E4942]">
+														{#each aiCritique.improvements as item}
+															<li>{item}</li>
+														{/each}
+													</ul>
+												</div>
+											{/if}
+
+											<p class="rounded-lg bg-[#FAF6F0] px-3 py-2 text-[#23211E]">
+												<span class="font-semibold">Next 5-min drill: </span>{aiCritique.nextStep}
+											</p>
+										</div>
 									{/if}
 								</div>
 							{/if}

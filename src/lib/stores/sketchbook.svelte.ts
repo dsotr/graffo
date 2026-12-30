@@ -1,4 +1,10 @@
 import { browser } from '$app/environment';
+import { authStore } from '$lib/stores/auth.svelte';
+import {
+	deleteRemoteSketch,
+	fetchRemoteSketches,
+	pushRemoteSketch
+} from '$lib/supabase/sync';
 import type { DrawingSubmission } from '$lib/types';
 
 const DB_NAME = 'graffo_sketchbook_v1';
@@ -91,6 +97,9 @@ class SketchbookStore {
 		} catch {
 			// Keep in-memory state if IndexedDB is unavailable
 		}
+		if (authStore.isAuthorized && authStore.user) {
+			void pushRemoteSketch(authStore.user.id, entry);
+		}
 	}
 
 	async remove(id: string) {
@@ -106,6 +115,51 @@ class SketchbookStore {
 			});
 		} catch {
 			// Ignore
+		}
+		if (authStore.isAuthorized && authStore.user) {
+			void deleteRemoteSketch(authStore.user.id, id);
+		}
+	}
+
+	async syncWithCloud(userId: string) {
+		if (!browser) return;
+		await this.load();
+		try {
+			const remote = await fetchRemoteSketches(userId);
+			const byId = new Map<string, DrawingSubmission>();
+			for (const entry of [...remote, ...this.entries]) {
+				if (!byId.has(entry.id)) byId.set(entry.id, entry);
+			}
+			const merged = Array.from(byId.values()).sort(
+				(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+			);
+
+			// Save any newly pulled remote entries to IndexedDB
+			const localIds = new Set(this.entries.map((e) => e.id));
+			const remoteIds = new Set(remote.map((e) => e.id));
+
+			const db = await openDb();
+			for (const entry of remote) {
+				if (!localIds.has(entry.id)) {
+					await new Promise<void>((resolve, reject) => {
+						const tx = db.transaction(STORE_NAME, 'readwrite');
+						tx.objectStore(STORE_NAME).put(entry);
+						tx.oncomplete = () => resolve();
+						tx.onerror = () => reject(tx.error);
+					});
+				}
+			}
+
+			// Upload any local-only entries to Supabase
+			for (const entry of this.entries) {
+				if (!remoteIds.has(entry.id)) {
+					void pushRemoteSketch(userId, entry);
+				}
+			}
+
+			this.entries = merged;
+		} catch {
+			// Keep local entries intact if cloud sync fails
 		}
 	}
 }

@@ -4,6 +4,12 @@ import {
 	DEFAULT_CYCLE,
 	getLessonById
 } from '$lib/data/curriculum';
+import { authStore } from '$lib/stores/auth.svelte';
+import {
+	fetchRemoteProfile,
+	mergeUserStates,
+	pushRemoteProfile
+} from '$lib/supabase/sync';
 import type {
 	CompletedCycle,
 	CycleConfig,
@@ -199,6 +205,29 @@ class ProgressStore {
 			localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
 		} catch {
 			// Ignore storage quota errors
+		}
+		if (authStore.isAuthorized && authStore.user) {
+			void pushRemoteProfile(authStore.user.id, $state.snapshot(this.state));
+		}
+	}
+
+	async syncWithCloud(userId: string) {
+		authStore.syncStatus = 'syncing';
+		try {
+			const remote = await fetchRemoteProfile(userId);
+			const merged = mergeUserStates($state.snapshot(this.state), remote);
+			this.state = merged;
+			if (browser) {
+				try {
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+				} catch {
+					// Ignore storage quota errors
+				}
+			}
+			await pushRemoteProfile(userId, merged);
+			authStore.syncStatus = 'synced';
+		} catch {
+			authStore.syncStatus = 'error';
 		}
 	}
 

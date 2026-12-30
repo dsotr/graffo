@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { Camera, Eye, EyeOff, Upload, VideoOff } from '@lucide/svelte';
+	import { Camera, Eye, EyeOff, Smartphone, Upload, VideoOff } from '@lucide/svelte';
+	import QrCaptureModal from '$lib/components/QrCaptureModal.svelte';
 	import VisualDiagram from '$lib/components/VisualDiagram.svelte';
+	import { authStore } from '$lib/stores/auth.svelte';
 	import { compressImageFile } from '$lib/stores/sketchbook.svelte';
 	import type { DiagramId } from '$lib/types';
 
@@ -9,11 +11,13 @@
 		diagram: DiagramId;
 		onCapture: (dataUrl: string) => void;
 		hasPhoto?: boolean;
+		lessonId?: string;
 	}
 
-	let { diagram, onCapture, hasPhoto = false }: Props = $props();
+	let { diagram, onCapture, hasPhoto = false, lessonId }: Props = $props();
 
 	let cameraActive = $state(false);
+	let showQrModal = $state(false);
 	let cameraError = $state<string | null>(null);
 	let showGhostGuide = $state(true);
 	let compressing = $state(false);
@@ -120,6 +124,20 @@
 				class="sr-only"
 			/>
 		</label>
+
+		{#if authStore.isAuthorized && lessonId}
+			<button
+				type="button"
+				onclick={() => {
+					stopCamera();
+					showQrModal = true;
+				}}
+				class="btn-secondary py-2 text-sm"
+			>
+				<Smartphone class="h-4 w-4" />
+				Use phone (QR)
+			</button>
+		{/if}
 	</div>
 
 	{#if cameraError}
@@ -168,5 +186,13 @@
 				</button>
 			</div>
 		</div>
+	{/if}
+
+	{#if showQrModal && lessonId}
+		<QrCaptureModal
+			{lessonId}
+			onReceive={(dataUrl) => onCapture(dataUrl)}
+			onClose={() => (showQrModal = false)}
+		/>
 	{/if}
 </div>
