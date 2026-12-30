@@ -60,7 +60,7 @@ class AuthStore {
 		const supabase = getSupabaseClient();
 		if (!supabase) return;
 
-		const { data, error } = await supabase.rpc('is_allowed');
+		const { data, error } = await supabase.rpc('graffo_is_allowed');
 		if (error) {
 			this.allowed = false;
 			this.error = 'Could not verify beta access.';

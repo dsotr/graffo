@@ -61,7 +61,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	// Verify closed-beta allow-list
 	const { data: allowedRow } = await supabase
-		.from('allowed_users')
+		.from('graffo_allowed_users')
 		.select('email')
 		.ilike('email', userEmail)
 		.maybeSingle();
@@ -73,7 +73,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	// Check per-user daily quota
 	const today = todayUtcIso();
 	const { data: usageRow } = await supabase
-		.from('ai_usage_daily')
+		.from('graffo_ai_usage_daily')
 		.select('count')
 		.eq('user_id', userId)
 		.eq('usage_date', today)
@@ -184,7 +184,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		};
 
 		// Increment daily usage counter
-		await supabase.from('ai_usage_daily').upsert(
+		await supabase.from('graffo_ai_usage_daily').upsert(
 			{
 				user_id: userId,
 				usage_date: today,

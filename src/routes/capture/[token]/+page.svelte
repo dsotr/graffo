@@ -20,7 +20,7 @@
 			return;
 		}
 
-		const { data, error } = await supabase.rpc('check_capture_session', { p_token: token });
+		const { data, error } = await supabase.rpc('graffo_check_capture_session', { p_token: token });
 		if (error || !Array.isArray(data) || data.length === 0) {
 			captureState = 'invalid';
 			errorMsg = 'This capture link has expired. Generate a new QR code on your desktop.';
@@ -51,7 +51,7 @@
 			const dataUrl = await compressImageFile(file, 1200);
 			previewUrl = dataUrl;
 
-			const { data, error } = await supabase.rpc('submit_capture_session', {
+			const { data, error } = await supabase.rpc('graffo_submit_capture_session', {
 				p_token: token,
 				p_image_data_url: dataUrl
 			});

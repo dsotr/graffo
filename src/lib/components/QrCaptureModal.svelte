@@ -65,7 +65,7 @@
 			const token = generateToken();
 			const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
 
-			const { error } = await supabase.from('capture_sessions').insert({
+			const { error } = await supabase.from('graffo_capture_sessions').insert({
 				token,
 				user_id: userId,
 				lesson_id: lessonId,
@@ -90,7 +90,7 @@
 					{
 						event: 'UPDATE',
 						schema: 'public',
-						table: 'capture_sessions',
+						table: 'graffo_capture_sessions',
 						filter: `token=eq.${token}`
 					},
 					(payload) => {
@@ -106,7 +106,7 @@
 			pollTimer = setInterval(async () => {
 				if (handled) return;
 				const { data } = await supabase
-					.from('capture_sessions')
+					.from('graffo_capture_sessions')
 					.select('status, image_data_url')
 					.eq('token', token)
 					.maybeSingle();

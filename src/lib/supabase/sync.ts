@@ -88,7 +88,7 @@ export async function fetchRemoteProfile(userId: string): Promise<UserState | nu
 	const supabase = getSupabaseClient();
 	if (!supabase) return null;
 	const { data, error } = await supabase
-		.from('user_profiles')
+		.from('graffo_profiles')
 		.select('state_json')
 		.eq('user_id', userId)
 		.maybeSingle();
@@ -100,7 +100,7 @@ export async function fetchRemoteProfile(userId: string): Promise<UserState | nu
 export async function pushRemoteProfile(userId: string, state: UserState): Promise<void> {
 	const supabase = getSupabaseClient();
 	if (!supabase) return;
-	await supabase.from('user_profiles').upsert(
+	await supabase.from('graffo_profiles').upsert(
 		{
 			user_id: userId,
 			state_json: state,
@@ -114,7 +114,7 @@ export async function fetchRemoteSketches(userId: string): Promise<DrawingSubmis
 	const supabase = getSupabaseClient();
 	if (!supabase) return [];
 	const { data, error } = await supabase
-		.from('sketchbook_entries')
+		.from('graffo_sketchbook_entries')
 		.select('*')
 		.eq('user_id', userId)
 		.order('created_at', { ascending: false })
@@ -153,7 +153,7 @@ export async function fetchRemoteSketches(userId: string): Promise<DrawingSubmis
 export async function pushRemoteSketch(userId: string, entry: DrawingSubmission): Promise<void> {
 	const supabase = getSupabaseClient();
 	if (!supabase) return;
-	await supabase.from('sketchbook_entries').upsert(
+	await supabase.from('graffo_sketchbook_entries').upsert(
 		{
 			id: entry.id,
 			user_id: userId,
@@ -180,5 +180,5 @@ export async function pushRemoteSketch(userId: string, entry: DrawingSubmission)
 export async function deleteRemoteSketch(userId: string, id: string): Promise<void> {
 	const supabase = getSupabaseClient();
 	if (!supabase) return;
-	await supabase.from('sketchbook_entries').delete().eq('id', id).eq('user_id', userId);
+	await supabase.from('graffo_sketchbook_entries').delete().eq('id', id).eq('user_id', userId);
 }
