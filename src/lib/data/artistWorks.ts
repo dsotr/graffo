@@ -47,53 +47,98 @@ export const ARTIST_CURATED_WORKS: Record<string, ArtistCuratedMeta> = {
 			'Use stippling and short parallel ticks to suggest texture without heavy black fills.'
 		]
 	},
-	breccia: {
+	'enrique-breccia': {
 		artworks: [
 			{
-				url: 'https://www.pixartprinting.co.uk/blog/wp-content/uploads/2023/11/Alberto_Breccia.jpg',
-				caption: 'Progressive face emerging from solid black: pure chiaroscuro staging'
+				url: 'https://imageapi.cambiaste.com/api/lotto/immagine/188161.jpg',
+				caption: 'Lope de Aguirre: atmospheric jungle depth built from stark foreground silhouettes and warm washes'
 			},
 			{
-				url: 'https://api.finarte.it/api/lotto/immagine/174692',
-				caption: 'Sherlock Time (1959): expressive ink contrast and dramatic interior lighting'
+				url: 'https://acdn-us.mitiendanube.com/stores/002/578/414/products/lopedeaguirre-a-21798bce1f20111aa717337884518346-640-0.webp',
+				caption: 'Lope de Aguirre (La Aventura): weathered wooden riverboat perspective paired with rugged character planes'
 			},
 			{
-				url: 'https://images.squarespace-cdn.com/content/v1/5068fd0ec4aa16ad80737e95/0c09d42e-58e3-4041-9dff-f729ded65a6a/breccia-portrait.jpg',
-				caption: 'Bold brush portrait: raw ink splatter and heavy structural planes'
+				url: 'https://cloud10.todocoleccion.online/comics/tc/2023/02/02/23/390199414_483587134_tcimg_440F7946.jpg',
+				caption: 'Lope de Aguirre: sculptural face planes, heavy cast shadows under hats, and bold expression'
 			},
 			{
-				url: 'https://api.finarte.it/api/lotto/immagine/174691/0/800.jpg',
-				caption: 'Dense cross-hatching merged into unified dark silhouettes'
+				url: 'https://media.mutualart.com/Images/2018_12/03/04/043235439/f7498a61-eec7-41c9-bb43-5ebed4f4e343_570.Jpeg',
+				caption: 'Lope de Aguirre: dramatic chiaroscuro close-ups emerging from deep black ink shadows'
 			},
 			{
-				url: 'https://image.invaluable.com/housePhotos/Finarte/25/819525/H0484-LptMy4rvVrTMWl.jpg',
-				caption: 'Original ink plate: sculptural shadow carving across dramatic figures'
+				url: 'https://api.finarte.it/api/lotto/immagine/123171',
+				caption: 'Alvar Mayor (1970s original ink): crisp black-and-white contrast and monumental cliff scale'
 			},
 			{
-				url: 'https://the-comics-journal.sfo3.digitaloceanspaces.com/wp-content/uploads/2018/11/EPSON130.jpg',
-				caption: 'Experimental ink wash and dry-brush texture creating moody atmosphere'
+				url: 'https://api.finarte.it/api/lotto/immagine/155243',
+				caption: 'Alvar Mayor original page: fearless ink spotting and dynamic diagonal action staging'
 			},
 			{
-				url: 'https://stuartngbooks.com/cdn/shop/files/aed526d321ef69014bea87e59aac8f26_original.jpg?v=1772587025&width=1080',
-				caption: 'Mort Cinder: weathered facial planes sculpted with minimal white highlights'
+				url: 'https://parigibooks.cdn.bibliopolis.com/pictures/27566.jpg?auto=webp&v=1469161508',
+				caption: 'Alvar Mayor (La leggenda di Eldorado): iconic dark foreground silhouettes against a luminous sky'
 			},
 			{
-				url: 'https://api.finarte.it/api/lotto/immagine/174689/0/800.jpg',
-				caption: 'Architectural noir shadows: bold black masses unifying the whole page'
+				url: 'https://altercomics.net/wp-content/uploads/2026/09/Producto-824x1030.jpeg',
+				caption: 'Alvar Mayor watercolor study: sweeping cloak volume and warm-vs-cool color harmony'
 			},
 			{
-				url: 'https://the-comics-journal.sfo3.digitaloceanspaces.com/wp-content/uploads/2018/11/EPSON131.jpg',
-				caption: 'Expressive silhouette staging: characters emerging from raw ink textures'
+				url: 'https://media.mutualart.com/Images/2022_04/13/13/130716884/9438fcb1-6b0f-4f68-b8e5-9e13a0f18eb3_570.Jpeg',
+				caption: 'Swamp Thing original ink: dense organic creature forms framed by razor-black gutters'
 			},
 			{
-				url: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgOVD4JUFhGu2jq12xh86BwH7idFt2-Wk_HSftpM8Fy3a2KanswN5dcIzF2N78HDo8ZqDXJbb3o4NH7Dl_ThmQBxBAOo4FCBy7h5hOW4RIaoOH4njIcHsYOb5OQ30r_wPSERwdvXw/s400/Mort-Ezra.jpg',
-				caption: 'Mort and Ezra: stark value contrast anchoring two expressive portraits'
+				url: 'https://media.mutualart.com/Images/2022_10/03/14/144951427/enrique-breccia-tex---capitan-jack-P3ORA-570.Jpeg',
+				caption: 'Tex (Capitan Jack): crisp western chiaroscuro and expressive directional pen hatching'
 			}
 		],
 		studyNotes: [
-			'Merge shadow shapes into bold, unified black masses instead of outlining every edge.',
-			'Carve light planes out of darkness using dry-brush and sharp white negative space.',
-			'Let texture carry mood while keeping underlying head and figure planes solid.'
+			'Carve rugged facial planes with strong cast shadows under brows, noses, and hat brims.',
+			'Anchor lush watercolor washes with decisive, graphic black ink silhouettes in the foreground.',
+			'Contrast crowded textural terrain (jungle, timber, stone) against bright open sky shapes.'
+		]
+	},
+	'peter-han': {
+		artworks: [
+			{
+				url: 'https://www.liberdistri.com/img/p/3/8/0/5/3805.jpg',
+				caption: 'Dynamic Bible: drawing through rock fish and chimp skull using simple 3D volumes'
+			},
+			{
+				url: 'https://www.liberdistri.com/img/p/3/8/0/6/3806.jpg',
+				caption: 'Form intersections: combining boxes, cylinders, cones, and spheres cleanly in space'
+			},
+			{
+				url: 'https://www.liberdistri.com/img/p/3/8/0/7/3807.jpg',
+				caption: '3D ribbons and directional arrows: wrapping planes through perspective space'
+			},
+			{
+				url: 'https://www.liberdistri.com/img/p/3/8/0/8/3808.jpg',
+				caption: '4-point and 5-point perspective: locking classic car ellipses onto curved grids'
+			},
+			{
+				url: 'https://www.liberdistri.com/img/p/3/8/0/9/3809.jpg',
+				caption: 'Rendering surfaces: sharp glossy reflection edges vs. soft matte shadow transitions'
+			},
+			{
+				url: 'https://www.liberdistri.com/img/p/1/9/6/6/8/19668.jpg',
+				caption: 'Animal anatomy study: simplifying skulls and skeletons into structural building blocks'
+			},
+			{
+				url: 'https://www.liberdistri.com/img/p/1/9/6/6/4/19664.jpg',
+				caption: 'From simple blocks to complex scene: building a tank and street from isometric boxes'
+			},
+			{
+				url: 'https://www.liberdistri.com/img/ybc_blog/post/thumb/1-2026-02-27-Actu-LD---Preco-Dynamic-bible.jpg',
+				caption: 'Dynamic Bible study sheets: insect proportions, vehicle forms, and direct ink mileage'
+			},
+			{
+				url: 'https://i.ytimg.com/vi/Ik362zDRzmw/sddefault.jpg',
+				caption: 'Direct felt-tip ink sketching: confident contour weight and drapery rhythm without erasing'
+			}
+		],
+		studyNotes: [
+			'Draw straight in felt-tip pen with zero erasing so every construction stroke is deliberate.',
+			'Always draw through hidden back edges and wrap cross-contours around every 3D volume.',
+			'Push stronger line weight and contrast on foreground overlaps to separate depth instantly.'
 		]
 	},
 	manara: {

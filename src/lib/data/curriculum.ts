@@ -48,10 +48,16 @@ const RAW_ARTIST_PRESETS: ArtistPreset[] = [
 		imageUrl: '/illustrations/artists/moebius.jpg'
 	},
 	{
-		name: 'Alberto Breccia',
-		slug: 'breccia',
-		processCue: 'Expressionist chiaroscuro ink washes, heavy black masses, and raw dry-brush texture.',
-		imageUrl: '/illustrations/artists/breccia.jpg'
+		name: 'Enrique Breccia',
+		slug: 'enrique-breccia',
+		processCue: 'Sculptural ink chiaroscuro and lush earthy watercolor washes in historical adventure.',
+		imageUrl: '/illustrations/artists/enrique-breccia.jpg'
+	},
+	{
+		name: 'Peter Han',
+		slug: 'peter-han',
+		processCue: 'Direct felt-tip ink dynamic sketching, confident cross-contours, and toned-paper marker values.',
+		imageUrl: '/illustrations/artists/peter-han.jpg'
 	},
 	{
 		name: 'Milo Manara',

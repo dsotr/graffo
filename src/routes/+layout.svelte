@@ -11,6 +11,10 @@
 
 	let { children } = $props();
 
+	let menuOpen = $state(false);
+	let avatarFailed = $state(false);
+	let menuContainer = $state<HTMLDivElement | null>(null);
+
 	onMount(() => {
 		sketchbookStore.load();
 		authStore.onAuthorized((userId) => {
@@ -25,6 +29,22 @@
 	);
 	let currentPath = $derived(page.url.pathname);
 
+	let avatarUrl = $derived.by(() => {
+		const meta = authStore.user?.user_metadata as Record<string, unknown> | undefined;
+		const url = meta?.avatar_url ?? meta?.picture;
+		return typeof url === 'string' && url.length > 0 ? url : null;
+	});
+
+	let userName = $derived.by(() => {
+		const meta = authStore.user?.user_metadata as Record<string, unknown> | undefined;
+		const name = meta?.full_name ?? meta?.name;
+		return typeof name === 'string' && name.trim().length > 0
+			? name.trim()
+			: (authStore.user?.email ?? 'Account');
+	});
+
+	let userInitial = $derived(userName.charAt(0).toUpperCase());
+
 	let syncLabel = $derived.by(() => {
 		if (!authStore.configured || !authStore.user) return 'Saved on this device';
 		if (authStore.allowed === false) return 'Local only (beta invite required for sync)';
@@ -32,7 +52,28 @@
 		if (authStore.syncStatus === 'error') return 'Sync paused, saved locally';
 		return `Synced as ${authStore.user.email ?? 'member'}`;
 	});
+
+	$effect(() => {
+		// Reset avatar error state when user changes
+		void avatarUrl;
+		avatarFailed = false;
+	});
+
+	function handleWindowClick(event: MouseEvent) {
+		if (!menuOpen || !menuContainer) return;
+		if (!menuContainer.contains(event.target as Node)) {
+			menuOpen = false;
+		}
+	}
+
+	function handleWindowKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && menuOpen) {
+			menuOpen = false;
+		}
+	}
 </script>
+
+<svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
 
 <div class="flex min-h-screen flex-col">
 	{#if !isMinimalRoute}
@@ -83,15 +124,56 @@
 
 					{#if authStore.configured}
 						{#if authStore.user}
-							<button
-								type="button"
-								onclick={() => authStore.signOut()}
-								title="Sign out ({authStore.user.email})"
-								class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#4E4942] hover:bg-[#F2ECE2]"
-							>
-								<LogOut class="h-3.5 w-3.5" />
-								<span class="hidden sm:inline">Sign out</span>
-							</button>
+							<div class="relative" bind:this={menuContainer}>
+								<button
+									type="button"
+									onclick={() => (menuOpen = !menuOpen)}
+									aria-haspopup="menu"
+									aria-expanded={menuOpen}
+									aria-label="Account menu"
+									class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-[#D4C9B6] bg-[#23211E] text-xs font-bold text-[#FFFDF9] transition-opacity hover:opacity-90"
+								>
+									{#if avatarUrl && !avatarFailed}
+										<img
+											src={avatarUrl}
+											alt={userName}
+											referrerpolicy="no-referrer"
+											onerror={() => (avatarFailed = true)}
+											class="h-full w-full object-cover"
+										/>
+									{:else}
+										<span>{userInitial}</span>
+									{/if}
+								</button>
+
+								{#if menuOpen}
+									<div
+										role="menu"
+										class="absolute right-0 mt-2 w-60 rounded-xl border border-[#E3DBCD] bg-[#FFFDF9] p-1.5 shadow-sm"
+									>
+										<div class="border-b border-[#E3DBCD] px-3 py-2">
+											<p class="truncate text-sm font-semibold text-[#23211E]">{userName}</p>
+											{#if authStore.user.email}
+												<p class="truncate text-xs font-normal text-[#736C61]">
+													{authStore.user.email}
+												</p>
+											{/if}
+										</div>
+										<button
+											type="button"
+											role="menuitem"
+											onclick={() => {
+												menuOpen = false;
+												void authStore.signOut();
+											}}
+											class="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-[#23211E] hover:bg-[#F2ECE2]"
+										>
+											<LogOut class="h-4 w-4 text-[#736C61]" />
+											<span>Sign out</span>
+										</button>
+									</div>
+								{/if}
+							</div>
 						{:else}
 							<button
 								type="button"
